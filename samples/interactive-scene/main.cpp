@@ -150,6 +150,15 @@ int main()
                     .ptr_root_item  = ptr_root_item
                 });
             }
+
+            if (auto ptr_background_pipes = scene.item("Background Pipes")) [[likely]]
+            {
+                if (ptr_background_pipes->hasComponent<pbrlib::components::Lit>()) [[likely]]
+                {
+                    [[maybe_unused]] auto& lit = ptr_background_pipes->getComponent<pbrlib::components::Lit>();
+                    pbrlib::log::info("[interactive-scene] has lit comp");
+                }            
+            }
         });
 
         engine.update([&config] (pbrlib::Engine& engine, const pbrlib::InputStay& input_stay, float delta_time)

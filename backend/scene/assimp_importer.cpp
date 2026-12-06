@@ -207,8 +207,6 @@ namespace pbrlib::backend
 
         processNode(ptr_scene, ptr_scene->mRootNode);
 
-        importer.FreeScene();
-
         return true;
     }
 }
