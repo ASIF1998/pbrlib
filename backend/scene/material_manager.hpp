@@ -82,5 +82,7 @@ namespace pbrlib::backend
         bool _descriptor_set_is_changed = true;
 
         std::optional<vk::DescriptorGroup> _descriptor_group;
+
+        static constexpr uint32_t _fallback_texture_id = 0;
     };
 }

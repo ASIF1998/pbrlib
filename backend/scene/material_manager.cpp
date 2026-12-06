@@ -1,5 +1,7 @@
 #include <backend/scene/material_manager.hpp>
+
 #include <backend/components.hpp>
+#include <pbrlib/components.hpp>
 
 #include <backend/renderer/vulkan/device.hpp>
 #include <backend/renderer/vulkan/pipeline_layout.hpp>
@@ -56,31 +58,39 @@ namespace pbrlib::backend
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
 
-        _descriptor_set_is_changed = true;
-
-        if (scene_item.hasComponent<components::Renderable>()) [[likely]]
-        {
-            auto& renderable        = scene_item.getComponent<components::Renderable>();
-            renderable.material_id  = static_cast<uint32_t>(_materials.size());
-        }
-        else [[unlikely]]
+        if (scene_item.hasComponent<pbrlib::components::Lit>()) [[unlikely]]
         {
             const auto& tag = scene_item.getComponent<pbrlib::components::Tag>();
-            throw exception::InvalidState(std::format("[material-material] scene item '{}' doesn't have component::Renderable", tag.name));
+            throw exception::InvalidState(std::format("[material-system] scene item '{}' already has component::Lit", tag.name));
         }
 
-        auto& material = _materials.emplace_back();
+        if (!scene_item.hasComponent<components::Renderable>()) [[unlikely]]
+        {
+            const auto& tag = scene_item.getComponent<pbrlib::components::Tag>();
+            throw exception::InvalidState(std::format("[material-system] scene item '{}' doesn't have component::Renderable", tag.name));
+        }
+        
+        const Material material
+        {
+            .albedo     = getImageId(albedo, std::format("[{}] - albedo", material_name)),
+            .normal_map = getImageId(normal_map, std::format("[{}] - normal-map", material_name)),
+            .metallic   = getImageId(metallic, std::format("[{}] - metallic", material_name)),
+            .roughness  = getImageId(roughness, std::format("[{}] - roughness", material_name))
+        };
 
-        material.albedo     = getImageId(albedo, std::format("[{}] - albedo", material_name));
-        material.normal_map = getImageId(normal_map, std::format("[{}] - normal-map", material_name));
-        material.metallic   = getImageId(metallic, std::format("[{}] - metallic", material_name));
-        material.roughness  = getImageId(roughness, std::format("[{}] - roughness", material_name));
+        scene_item.addComponent<pbrlib::components::Lit>();
+        _materials.push_back(material);
+
+        _descriptor_set_is_changed = true;
+
+        auto& renderable        = scene_item.getComponent<components::Renderable>();
+        renderable.material_id  = static_cast<uint32_t>(_materials.size() - 1);
     }
 
     uint32_t MaterialManager::getImageId(const CompressedImageData& compressed_image, std::string_view name)
     {
         if (!compressed_image.ptr_data || !compressed_image.channels_per_pixel || !compressed_image.size) [[unlikely]]
-            return 0;
+            return _fallback_texture_id;
 
         const auto image_id = static_cast<uint32_t>(_images.size());
 
