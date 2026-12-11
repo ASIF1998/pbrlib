@@ -28,15 +28,15 @@ namespace pbrlib::backend
             {
                 AttachmentMetadata(pos_uv, VK_FORMAT_R32G32B32A32_SFLOAT, usage_flags),
                 AttachmentMetadata(normal_tangent, VK_FORMAT_R32G32B32A32_SFLOAT, usage_flags),
-                AttachmentMetadata(material_index, VK_FORMAT_R16_UINT, usage_flags)
+                AttachmentMetadata(material_lit_index, VK_FORMAT_R16G16_UINT, usage_flags)
             };
 
             return metadata;
         }
 
-        constexpr static auto pos_uv            = "gbuffer-pos-uv";
-        constexpr static auto normal_tangent    = "gbuffer-normal-tangent";
-        constexpr static auto material_index    = "gbuffer-material-index";
+        constexpr static auto pos_uv                = "gbuffer-pos-uv";
+        constexpr static auto normal_tangent        = "gbuffer-normal-tangent";
+        constexpr static auto material_lit_index    = "gbuffer-material-lit-index";
     };
 }
 
@@ -47,6 +47,7 @@ namespace pbrlib::backend
         math::mat4  projection_view;
         uint32_t    instance_id     = ~0u;
         uint32_t    material_index  = ~0u;
+        uint32_t    light_index     = ~0u;
     };
 
     class GBufferGenerator final :

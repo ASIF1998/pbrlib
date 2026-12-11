@@ -33,10 +33,10 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
     let gbuffer_data = unpack (
         gbuffer_pos_uv.Sample(screen_uv),
         gbuffer_normal_tangent.Sample(screen_uv),
-        gbuffer_material_index.Sample(screen_uv)
+        gbuffer_material_lit_index.Sample(screen_uv).x
     );
 
-    let material_index  = gbuffer_material_index.Sample(screen_uv);
+    let material_index  = gbuffer_material_lit_index.Sample(screen_uv).x;
     let material        = materials[material_index];
     let color           = materials_images[material.albedo].Sample(gbuffer_data.uv);
 

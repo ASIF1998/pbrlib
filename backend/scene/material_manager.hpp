@@ -29,6 +29,32 @@ namespace pbrlib::backend
         uint8_t         channels_per_pixel  = 0;
     };
 
+    /// @todo проблема в том что нужен механизм который бы отслеживал изменения компонента lit и обновлял тут
+    /// можно это сделать в методе update
+    ///     - там должен быть компонент renderable от которого мы можем узнать
+    struct alignas(16) Lit final
+    {
+        float       base_weight                     = 1.0f;
+        float       base_metalness                  = 0.0f;
+        float       base_diffuse_roughness          = 0.0f;
+        float       specular_weight                 = 1.0f;
+        float       specular_roughness              = 0.3f;
+        float       specular_roughness_anisotropy   = 0.0f;
+        float       specular_ior                    = 1.5f;
+        float       coat_weight                     = 0.0f;
+        math::vec3  coat_color                      = math::vec3(1.0f);
+        float       coat_roughness                  = 0.0f;
+        float       coat_roughness_anisotropy       = 0.0f;
+        float       coat_ior                        = 1.6f;
+        float       coat_darkening                  = 1.0f;
+        float       fuzz_weight                     = 0.0f;
+        math::vec3  fuzz_color                      = math::vec3(1.0f);
+        float       fuzz_roughness                  = 0.5f;
+        float       thin_film_weight                = 0.0f;
+        float       thin_film_thickness             = 0.5f;
+        float       thin_film_ior                   = 1.4f;
+    };
+
     class MaterialManager final
     {
         uint32_t getImageId(const CompressedImageData& compressed_image, std::string_view name);
@@ -74,10 +100,12 @@ namespace pbrlib::backend
 
         std::vector<vk::Image>  _images;
         std::vector<Material>   _materials;
+        std::vector<Lit>        _lits;
 
         vk::SamplerHandle _sampler_handle;
 
         std::optional<vk::Buffer> _materials_indices_buffer;
+        std::optional<vk::Buffer> _lits_buffer;
 
         bool _descriptor_set_is_changed = true;
 

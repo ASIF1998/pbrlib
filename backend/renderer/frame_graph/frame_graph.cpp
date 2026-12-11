@@ -134,13 +134,13 @@ namespace pbrlib::backend
     {
         auto ptr_pos_uv_image           = &_render_passes_images.at(AttachmentsTraits<GBufferGenerator>::pos_uv);
         auto ptr_nor_tan_image          = &_render_passes_images.at(AttachmentsTraits<GBufferGenerator>::normal_tangent);
-        auto ptr_mat_index_image        = &_render_passes_images.at(AttachmentsTraits<GBufferGenerator>::material_index);
+        auto ptr_mat_lit_index_image    = &_render_passes_images.at(AttachmentsTraits<GBufferGenerator>::material_lit_index);
         auto ptr_depth_stencil_image    = &_depth_buffer.value();
 
         return builders::GBufferGenerator(_device)
             .posUvImage(*ptr_pos_uv_image)
             .normalTangentImage(*ptr_nor_tan_image)
-            .materialIndexImage(*ptr_mat_index_image)
+            .materialIndexImage(*ptr_mat_lit_index_image)
             .depthStencilImage(*ptr_depth_stencil_image)
             .build();
     }

@@ -26,7 +26,7 @@ namespace pbrlib::backend
         {
             ePosUv,
             eNormalTangent,
-            eMaterialIndices,
+            eMaterialLitIndices,
             eDepthBuffer
         };
     };
@@ -42,7 +42,7 @@ namespace pbrlib::backend
             vk::builders::DescriptorSetLayout(device)
                 .addBinding(GBufferDescriptorSetBindings::ePosUv, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT)
                 .addBinding(GBufferDescriptorSetBindings::eNormalTangent, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT)
-                .addBinding(GBufferDescriptorSetBindings::eMaterialIndices, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT)
+                .addBinding(GBufferDescriptorSetBindings::eMaterialLitIndices, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT)
                 .addBinding(GBufferDescriptorSetBindings::eDepthBuffer, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT),
             "[gbuffer-generator] descritor-set-with-results"
         );
@@ -54,9 +54,9 @@ namespace pbrlib::backend
     {
         _sampler_handle = device().createNearestSampler();
 
-        const auto ptr_pos_uv_image         = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
-        const auto ptr_normal_tangent_image = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
-        const auto ptr_material_index_image = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_index);
+        const auto ptr_pos_uv_image                 = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
+        const auto ptr_normal_tangent_image         = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
+        const auto ptr_material_light_index_image   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_lit_index);
 
         constexpr auto expected_image_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
@@ -75,10 +75,10 @@ namespace pbrlib::backend
         });
 
         _result_descriptor_group->write ({
-            .image                  = *ptr_material_index_image,
+            .image                  = *ptr_material_light_index_image,
             .sampler_handle         = _sampler_handle,
             .expected_image_layout  = expected_image_layout,
-            .binding                = GBufferDescriptorSetBindings::eMaterialIndices
+            .binding                = GBufferDescriptorSetBindings::eMaterialLitIndices
         });
 
         _result_descriptor_group->write ({
@@ -159,14 +159,14 @@ namespace pbrlib::backend
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
 
-        const auto ptr_pos_uv_attach    = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
-        const auto ptr_nor_tan_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
-        const auto ptr_mat_idx_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_index);
+        const auto ptr_pos_uv_attach        = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
+        const auto ptr_nor_tan_attach       = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
+        const auto ptr_mat_lit_idx_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_lit_index);
 
         _render_pass_handle = vk::builders::RenderPass(device())
             .addColorAttachment(ptr_pos_uv_attach, _final_attachments_layout)
             .addColorAttachment(ptr_nor_tan_attach, _final_attachments_layout)
-            .addColorAttachment(ptr_mat_idx_attach, _final_attachments_layout)
+            .addColorAttachment(ptr_mat_lit_idx_attach, _final_attachments_layout)
             .depthAttachment(depthStencil(), VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL)
             .build();
     }
@@ -175,9 +175,9 @@ namespace pbrlib::backend
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
 
-        const auto ptr_pos_uv_attach    = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
-        const auto ptr_nor_tan_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
-        const auto ptr_mat_idx_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_index);
+        const auto ptr_pos_uv_attach        = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv);
+        const auto ptr_nor_tan_attach       = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent);
+        const auto ptr_mat_lit_idx_attach   = colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_lit_index);
 
         const auto [width, height] = size();
 
@@ -187,7 +187,7 @@ namespace pbrlib::backend
             .renderPass(_render_pass_handle)
             .addAttachment(*ptr_pos_uv_attach)
             .addAttachment(*ptr_nor_tan_attach)
-            .addAttachment(*ptr_mat_idx_attach)
+            .addAttachment(*ptr_mat_lit_idx_attach)
             .addAttachment(*depthStencil())
             .build();
     }
@@ -199,7 +199,7 @@ namespace pbrlib::backend
     {
         colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv)->transition(command_buffer, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage());
         colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent)->transition(command_buffer, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage());
-        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_index)->transition(command_buffer, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage());
+        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_lit_index)->transition(command_buffer, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage());
     }
 
     void GBufferGenerator::beginPass(vk::CommandBuffer& command_buffer)
@@ -315,6 +315,7 @@ namespace pbrlib::backend
 
                 _push_constant_block.instance_id    = renderable.instance_id;
                 _push_constant_block.material_index = renderable.material_id;
+                _push_constant_block.light_index    = renderable.lit_id;
 
                 vkCmdPushConstants (
                     command_buffer_handle,
@@ -344,9 +345,9 @@ namespace pbrlib::backend
             vkCmdEndRenderPass(command_buffer_handle);
         }, "[gbuffer-generator] end-pass", vk::marker_colors::graphics_pipeline);
 
-        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv)->layout          = _final_attachments_layout;
-        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent)->layout  = _final_attachments_layout;
-        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_index)->layout  = _final_attachments_layout;
+        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::pos_uv)->layout              = _final_attachments_layout;
+        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::normal_tangent)->layout      = _final_attachments_layout;
+        colorOutputAttach(AttachmentsTraits<GBufferGenerator>::material_lit_index)->layout  = _final_attachments_layout;
     }
 
     VkPipelineStageFlags2 GBufferGenerator::srcStage() const noexcept
@@ -375,7 +376,7 @@ namespace pbrlib::backend
             .addSet(ReservedSetSlots::result_descriptor_set_id)
                 .bind(GBufferDescriptorSetBindings::ePosUv, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage(), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
                 .bind(GBufferDescriptorSetBindings::eNormalTangent, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage(), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
-                .bind(GBufferDescriptorSetBindings::eMaterialIndices, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage(), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+                .bind(GBufferDescriptorSetBindings::eMaterialLitIndices, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage(), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
                 .bind(GBufferDescriptorSetBindings::eDepthBuffer, VK_PIPELINE_STAGE_2_TOP_OF_PIPE_BIT, srcStage(), VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
     }
 }
