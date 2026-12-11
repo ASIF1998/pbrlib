@@ -20,7 +20,8 @@ namespace pbrlib::backend::components
 
         const SceneItem* ptr_item = nullptr;
 
-        uint32_t material_id = std::numeric_limits<uint32_t>::max();
+        uint32_t material_id    = std::numeric_limits<uint32_t>::max();
+        uint32_t lit_id         = std::numeric_limits<uint32_t>::max();
 
         uint32_t    instance_id     = std::numeric_limits<uint32_t>::max();
         size_t      vertex_count    = 0;

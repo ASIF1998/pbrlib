@@ -54,13 +54,13 @@ namespace pbrlib::backend::builders
 
         std::unique_ptr<RenderPass> ptr_gbuffer_generator = std::make_unique<backend::GBufferGenerator>(_device);
 
-        constexpr auto pos_uv           = AttachmentsTraits<backend::GBufferGenerator>::pos_uv;
-        constexpr auto normal_tangent   = AttachmentsTraits<backend::GBufferGenerator>::normal_tangent;
-        constexpr auto material_index   = AttachmentsTraits<backend::GBufferGenerator>::material_index;
+        constexpr auto pos_uv               = AttachmentsTraits<backend::GBufferGenerator>::pos_uv;
+        constexpr auto normal_tangent       = AttachmentsTraits<backend::GBufferGenerator>::normal_tangent;
+        constexpr auto material_lit_index   = AttachmentsTraits<backend::GBufferGenerator>::material_lit_index;
 
         ptr_gbuffer_generator->addColorOutput(pos_uv, _ptr_pos_uv_image);
         ptr_gbuffer_generator->addColorOutput(normal_tangent, _ptr_nor_tan_image);
-        ptr_gbuffer_generator->addColorOutput(material_index, _ptr_mat_index_image);
+        ptr_gbuffer_generator->addColorOutput(material_lit_index, _ptr_mat_index_image);
         ptr_gbuffer_generator->depthStencil(_ptr_depth_stencil_image);
 
         return ptr_gbuffer_generator;

@@ -47,6 +47,32 @@ namespace pbrlib::backend
         );
     }
 
+    Lit cast(const pbrlib::components::Lit& lit_component)
+    {
+        return Lit
+        {
+            .base_weight                    = lit_component.base.weight,
+            .base_metalness                 = lit_component.base.metalness,
+            .base_diffuse_roughness         = lit_component.base.diffuse_roughness,
+            .specular_weight                = lit_component.specular.weight,
+            .specular_roughness             = lit_component.specular.roughness,
+            .specular_roughness_anisotropy  = lit_component.specular.roughness_anisotropy,
+            .specular_ior                   = lit_component.specular.ior,
+            .coat_weight                    = lit_component.coat.weight,
+            .coat_color                     = lit_component.coat.color,
+            .coat_roughness                 = lit_component.coat.roughness,
+            .coat_roughness_anisotropy      = lit_component.coat.roughness_anisotropy,
+            .coat_ior                       = lit_component.coat.ior,
+            .coat_darkening                 = lit_component.coat.darkening,
+            .fuzz_weight                    = lit_component.fuzz.weight,
+            .fuzz_color                     = lit_component.fuzz.color,
+            .fuzz_roughness                 = lit_component.fuzz.roughness,
+            .thin_film_weight               = lit_component.thin_film.weight,
+            .thin_film_thickness            = lit_component.thin_film.thickness,
+            .thin_film_ior                  = lit_component.thin_film.ior
+        };
+    }
+
     void MaterialManager::add (
         SceneItem&                  scene_item,
         std::string_view            material_name,
@@ -69,7 +95,7 @@ namespace pbrlib::backend
             const auto& tag = scene_item.getComponent<pbrlib::components::Tag>();
             throw exception::InvalidState(std::format("[material-system] scene item '{}' doesn't have component::Renderable", tag.name));
         }
-        
+
         const Material material
         {
             .albedo     = getImageId(albedo, std::format("[{}] - albedo", material_name)),
@@ -78,13 +104,18 @@ namespace pbrlib::backend
             .roughness  = getImageId(roughness, std::format("[{}] - roughness", material_name))
         };
 
-        scene_item.addComponent<pbrlib::components::Lit>();
         _materials.push_back(material);
+
+        /// @todo я должен этот компонент по хорошему уже инициализированным сюда давать
+        const pbrlib::components::Lit lit_component;
+        scene_item.addComponent<pbrlib::components::Lit>(lit_component);
+        _lits.push_back(cast(lit_component));
 
         _descriptor_set_is_changed = true;
 
         auto& renderable        = scene_item.getComponent<components::Renderable>();
         renderable.material_id  = static_cast<uint32_t>(_materials.size() - 1);
+        renderable.lit_id       = static_cast<uint32_t>(_lits.size() - 1);
     }
 
     uint32_t MaterialManager::getImageId(const CompressedImageData& compressed_image, std::string_view name)
@@ -130,6 +161,17 @@ namespace pbrlib::backend
 
             _materials_indices_buffer->write(std::span<const Material>(_materials), 0);
 
+            _lits_buffer = vk::builders::Buffer(_device)
+                .addQueueFamilyIndex(_device.queue().family_index)
+                .name("[material-system] lit-indices")
+                .size(_lits.size() * sizeof(Lit))
+                .type(vk::BufferType::eDeviceOnly)
+                .usage(VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT)
+                .build();
+
+            _lits_buffer->write(std::span<const Lit>(_lits), 0);
+
+            /// @todo add lits to descriptor set
             _descriptor_group->write ({
                 .buffer     = _materials_indices_buffer.value(),
                 .size       = static_cast<uint32_t>(_materials_indices_buffer->size),
