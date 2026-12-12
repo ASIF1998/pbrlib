@@ -66,6 +66,7 @@ namespace pbrlib::backend
             {
                 eImages,
                 eMaterial,
+                eLit,
 
                 eCount
             };

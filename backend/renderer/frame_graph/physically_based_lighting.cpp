@@ -94,7 +94,7 @@ namespace pbrlib::backend
     {
         auto new_pipeline = vk::builders::ComputePipeline(device())
             .pipelineLayoutHandle(_pipeline_layout_handle)
-            .shader(PBRLIB_ABS_PATH("backend/shaders/physically_based_lighting.comp.slang"))
+            .shader(PBRLIB_ABS_PATH("backend/shaders/physically_based_lighting/calculate.comp.slang"))
             .build();
 
         _pipeline_handle = std::move(new_pipeline);
