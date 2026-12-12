@@ -37,7 +37,9 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
     );
 
     let material_index  = gbuffer_material_lit_index.Sample(screen_uv).x;
+    let lit_index       = gbuffer_material_lit_index.Sample(screen_uv).y;
     let material        = materials[material_index];
+    let lit             = lits[lit_index];
     let color           = materials_images[material.albedo].Sample(gbuffer_data.uv);
 
     result[thread_id.xy] = color * dot(push_constants.camera_direction, gbuffer_data.normal);
@@ -49,5 +51,7 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
     {
         let point_light = point_lights[0];
         result[thread_id.xy].xyz = lerp(result[thread_id.xy].xyz, point_light.color, 0.6);
+
+        result[thread_id.xy].xyz = float3(lit.coat_roughness);
     }
 }

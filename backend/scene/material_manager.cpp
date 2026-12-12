@@ -42,7 +42,8 @@ namespace pbrlib::backend
             device,
             vk::builders::DescriptorSetLayout(_device)
                 .addBinding(Bindings::eImages, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, max_image_count, stages)
-                .addBinding(Bindings::eMaterial, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, stages),
+                .addBinding(Bindings::eMaterial, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, stages)
+                .addBinding(Bindings::eLit, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, stages),
             "[material-system] descriptor-set-group"
         );
     }
@@ -157,6 +158,12 @@ namespace pbrlib::backend
 
             _materials_indices_buffer->write(std::span<const Material>(_materials), 0);
 
+            _descriptor_group->write ({
+                .buffer     = _materials_indices_buffer.value(),
+                .size       = static_cast<uint32_t>(_materials_indices_buffer->size),
+                .binding    = Bindings::eMaterial
+            });
+
             _lits_buffer = vk::builders::Buffer(_device)
                 .addQueueFamilyIndex(_device.queue().family_index)
                 .name("[material-system] lit-indices")
@@ -167,11 +174,10 @@ namespace pbrlib::backend
 
             _lits_buffer->write(std::span<const Lit>(_lits), 0);
 
-            /// @todo add lits to descriptor set
             _descriptor_group->write ({
-                .buffer     = _materials_indices_buffer.value(),
-                .size       = static_cast<uint32_t>(_materials_indices_buffer->size),
-                .binding    = Bindings::eMaterial
+                .buffer     = _lits_buffer.value(),
+                .size       = static_cast<uint32_t>(_lits_buffer->size),
+                .binding    = Bindings::eLit
             });
 
             _descriptor_set_is_changed = false;
