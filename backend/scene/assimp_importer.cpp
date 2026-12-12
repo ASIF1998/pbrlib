@@ -86,6 +86,11 @@ namespace pbrlib::backend::utils
         return pbrlib::math::vec4(col.r, col.g, col.b, 0.0f);
     }
 
+    pbrlib::math::vec4 cast(const aiColor4D& col)
+    {
+        return pbrlib::math::vec4(col.r, col.g, col.b, col.a);
+    }
+
     pbrlib::math::quat cast(const aiQuaternion& quat)
     {
         return pbrlib::math::quat(quat.x, quat.y, quat.z, quat.w);
@@ -275,6 +280,51 @@ namespace pbrlib::backend
         };
     }
 
+    void addLitComponent(SceneItem& item, const aiMaterial* ptr_material)
+    {
+        auto& lit = item.addComponent<pbrlib::components::Lit>();
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_METALLIC_FACTOR, value) == AI_SUCCESS)
+            lit.base.metalness = value;
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_SPECULAR_FACTOR, value) == AI_SUCCESS)
+            lit.specular.weight = value;
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_ROUGHNESS_FACTOR, value) == AI_SUCCESS)
+            lit.specular.roughness = value;
+
+        if (float value = 0.0f; ptr_material->Get("$mat.anisotropyFactor", 0, 0, value) == AI_SUCCESS)
+            lit.specular.roughness_anisotropy = value;
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_REFRACTI, value) == AI_SUCCESS && value > 1.0f)
+            lit.specular.ior = value;
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_CLEARCOAT_FACTOR, value) == AI_SUCCESS)
+            lit.coat.weight = value;
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_CLEARCOAT_ROUGHNESS_FACTOR, value) == AI_SUCCESS)
+            lit.coat.roughness = value;
+
+        if (auto value = aiColor4D(0.0f, 0.0f, 0.0f, 1.0f); ptr_material->Get(AI_MATKEY_SHEEN_COLOR_FACTOR, value) == AI_SUCCESS)
+        {
+            lit.fuzz.color = utils::cast(value);
+            if (lit.fuzz.color.lengthSquared() > 0.0f)
+                lit.fuzz.weight = 1.0f;
+        }
+
+        if (float value = 0.0f; ptr_material->Get(AI_MATKEY_SHEEN_ROUGHNESS_FACTOR, value) == AI_SUCCESS)
+            lit.fuzz.roughness = value;
+
+        if (float value = 0.0f; ptr_material->Get("$mat.iridescenceFactor", 0, 0, value) == AI_SUCCESS)
+            lit.thin_film.weight = value;
+
+        if (float value = 0.0f; ptr_material->Get("$mat.iridescenceIor", 0, 0, value) == AI_SUCCESS && value > 1.0f)
+            lit.thin_film.ior = value;
+
+        if (float value = 0.0f; ptr_material->Get("$mat.iridescenceThicknessMaximum", 0, 0, value) == AI_SUCCESS)
+            lit.thin_film.thickness = value * 0.001f; // convert thickness from nanometers (gltf/assimp) to micrometers (OpenPBR)
+    }
+
     void AssimpImporter::processNode(const aiScene* ptr_scene, const aiNode* ptr_node)
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
@@ -305,6 +355,8 @@ namespace pbrlib::backend
                 {
                     auto& component = item.addComponent<components::Renderable>();
                     component.ptr_item = &item;
+
+                    addLitComponent(item, ptr_material);
 
                     _ptr_material_manager->add (
                         item,
