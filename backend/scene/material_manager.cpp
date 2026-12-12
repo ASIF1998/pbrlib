@@ -84,10 +84,10 @@ namespace pbrlib::backend
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
 
-        if (scene_item.hasComponent<pbrlib::components::Lit>()) [[unlikely]]
+        if (!scene_item.hasComponent<pbrlib::components::Lit>()) [[unlikely]]
         {
             const auto& tag = scene_item.getComponent<pbrlib::components::Tag>();
-            throw exception::InvalidState(std::format("[material-system] scene item '{}' already has component::Lit", tag.name));
+            throw exception::InvalidState(std::format("[material-system] scene item '{}' doesn't have component::Lit", tag.name));
         }
 
         if (!scene_item.hasComponent<components::Renderable>()) [[unlikely]]
@@ -105,11 +105,7 @@ namespace pbrlib::backend
         };
 
         _materials.push_back(material);
-
-        /// @todo я должен этот компонент по хорошему уже инициализированным сюда давать
-        const pbrlib::components::Lit lit_component;
-        scene_item.addComponent<pbrlib::components::Lit>(lit_component);
-        _lits.push_back(cast(lit_component));
+        _lits.push_back(cast(scene_item.getComponent<pbrlib::components::Lit>()));
 
         _descriptor_set_is_changed = true;
 

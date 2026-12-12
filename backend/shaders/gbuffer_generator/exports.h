@@ -9,7 +9,7 @@
 #elif defined (PBRLIB_SHADER_SLANG)
     [[vk::binding(0, PBRLIB_GBUFFER_GENERATOR_EXPORTS_SET_ID)]] Sampler2D<float4>   gbuffer_pos_uv;
     [[vk::binding(1, PBRLIB_GBUFFER_GENERATOR_EXPORTS_SET_ID)]] Sampler2D<float4>   gbuffer_normal_tangent;
-    [[vk::binding(2, PBRLIB_GBUFFER_GENERATOR_EXPORTS_SET_ID)]] Sampler2D<uint2>     gbuffer_material_lit_index;
+    [[vk::binding(2, PBRLIB_GBUFFER_GENERATOR_EXPORTS_SET_ID)]] Sampler2D<uint2>    gbuffer_material_lit_index;
     [[vk::binding(3, PBRLIB_GBUFFER_GENERATOR_EXPORTS_SET_ID)]] Sampler2D<float>    gbuffer_depth;
 #endif
 
