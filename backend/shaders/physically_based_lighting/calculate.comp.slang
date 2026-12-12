@@ -30,10 +30,13 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
 
     let screen_uv = float2(thread_id.xy) / float2(width, height);
 
-    let gbuffer_data = unpack (
+    let material_lit_index = gbuffer_material_lit_index.Sample(screen_uv).xy;
+
+    let gbuffer_data = unpack(
         gbuffer_pos_uv.Sample(screen_uv),
         gbuffer_normal_tangent.Sample(screen_uv),
-        gbuffer_material_lit_index.Sample(screen_uv).x
+        material_lit_index.x,
+        material_lit_index.y
     );
 
     let material_index  = gbuffer_material_lit_index.Sample(screen_uv).x;
@@ -52,6 +55,6 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
         let point_light = point_lights[0];
         result[thread_id.xy].xyz = lerp(result[thread_id.xy].xyz, point_light.color, 0.6);
 
-        result[thread_id.xy].xyz = float3(lit.coat_roughness);
+        result[thread_id.xy].xyz = float3(lit.specular_weight);
     }
 }
