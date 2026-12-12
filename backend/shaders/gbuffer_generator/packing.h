@@ -10,6 +10,7 @@ struct GBufferData
     vec3 tangent;
     vec2 uv;
     uint material_index;
+    uint lit_index;
 };
 
 /// https://www.shadertoy.com/view/cljGD1
@@ -70,30 +71,33 @@ void pack(
     in GBufferData  data,
     out vec4        gbuffer_pos_uv,
     out vec4        gbuffer_normal_tangent,
-    out uint        gbuffer_material_index
+    out uvec2       gbuffer_material_lit_index
 )
 {
     vec2    pack_normal     = packUnitVec(data.normal);
     vec2    pack_tangent    = packUnitVec(data.tangent);
     float   pack_uv         = uintBitsToFloat(pack(data.uv));
 
-    gbuffer_pos_uv          = vec4(data.pos, pack_uv);
-    gbuffer_normal_tangent  = vec4(pack_normal, pack_tangent);
-    gbuffer_material_index  = data.material_index;
+    gbuffer_pos_uv              = vec4(data.pos, pack_uv);
+    gbuffer_normal_tangent      = vec4(pack_normal, pack_tangent);
+    gbuffer_material_lit_index  = uvec2(data.material_index, data.lit_index);
 }
 
 GBufferData unpack(
     vec4 gbuffer_pos_uv,
     vec4 gbuffer_normal_tangent,
-    uint gbuffer_material_index
+    uint gbuffer_material_index,
+    uint gbuffer_lit_index
 )
 {
-    return GBufferData (
+    return GBufferData
+    (
         gbuffer_pos_uv.xyz,
         unpackUnitVec(gbuffer_normal_tangent.xy),
         unpackUnitVec(gbuffer_normal_tangent.zw),
         unpack(floatBitsToUint(gbuffer_pos_uv.w)),
-        gbuffer_material_index
+        gbuffer_material_index,
+        gbuffer_lit_index
     );
 }
 
@@ -143,6 +147,7 @@ struct GBufferData
     float3 tangent;
     float2 uv;
     uint material_index;
+    uint lit_index;
 };
 
 /// https://www.shadertoy.com/view/cljGD1
@@ -201,30 +206,33 @@ void pack(
     in GBufferData  data,
     out float4      gbuffer_pos_uv,
     out float4      gbuffer_normal_tangent,
-    out uint        gbuffer_material_index
+    out uint2       gbuffer_material_lit_index
 )
 {
     let pack_normal     = packUnitVec(data.normal);
     let pack_tangent    = packUnitVec(data.tangent);
     let pack_uv         = asfloat(pack(data.uv));
 
-    gbuffer_pos_uv          = float4(data.pos, pack_uv);
-    gbuffer_normal_tangent  = float4(pack_normal, pack_tangent);
-    gbuffer_material_index  = data.material_index;
+    gbuffer_pos_uv              = float4(data.pos, pack_uv);
+    gbuffer_normal_tangent      = float4(pack_normal, pack_tangent);
+    gbuffer_material_lit_index  = uint2(data.material_index, data.lit_index);
 }
 
 GBufferData unpack(
     float4  gbuffer_pos_uv,
     float4  gbuffer_normal_tangent,
-    uint    gbuffer_material_index
+    uint    gbuffer_material_index,
+    uint    gbuffer_lit_index
 )
 {
-    return GBufferData (
+    return GBufferData 
+    (
         gbuffer_pos_uv.xyz,
         unpackUnitVec(gbuffer_normal_tangent.xy),
         unpackUnitVec(gbuffer_normal_tangent.zw),
         unpack(asuint(gbuffer_pos_uv.w)),
-        gbuffer_material_index
+        gbuffer_material_index,
+        gbuffer_lit_index
     );
 }
 

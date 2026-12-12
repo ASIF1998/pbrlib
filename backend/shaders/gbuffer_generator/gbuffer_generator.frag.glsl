@@ -9,9 +9,9 @@ layout(location = 3) in vec3       normal;
 layout(location = 4) in vec3       tangent;
 layout(location = 5) in vec2       uv;
 
-layout(location = 0) out vec4 gbuffer_pos_uv;
-layout(location = 1) out vec4 gbuffer_normal_tangent;
-layout(location = 2) out uint gbuffer_material_index;
+layout(location = 0) out vec4   gbuffer_pos_uv;
+layout(location = 1) out vec4   gbuffer_normal_tangent;
+layout(location = 2) out uvec2  gbuffer_material_lit_index;
 
 #include <gbuffer_generator/packing.h>
 
@@ -23,8 +23,9 @@ void main()
         normal,
         tangent,
         uv,
-        material_index
+        material_index,
+        lit_index
     );
 
-    pack(data, gbuffer_pos_uv, gbuffer_normal_tangent, gbuffer_material_index);
+    pack(data, gbuffer_pos_uv, gbuffer_normal_tangent, gbuffer_material_lit_index);
 }
