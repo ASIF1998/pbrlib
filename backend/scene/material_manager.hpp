@@ -9,6 +9,7 @@
 
 namespace pbrlib
 {
+    class Scene;
     class SceneItem;
 }
 
@@ -72,7 +73,7 @@ namespace pbrlib::backend
             };
         };
 
-        explicit MaterialManager(vk::Device& device);
+        explicit MaterialManager(vk::Device& device, Scene& scene);
 
         MaterialManager(MaterialManager&& material_manager)         = delete;
         MaterialManager(const MaterialManager& material_manager)    = delete;

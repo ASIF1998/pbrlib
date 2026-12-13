@@ -13,5 +13,6 @@ set(PBRLIB_BACKEND_SCENE_H
     ${CMAKE_CURRENT_SOURCE_DIR}/material_manager.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/mesh_manager.hpp
     ${CMAKE_CURRENT_SOURCE_DIR}/light_manager.hpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/component_listener.hpp
     CACHE INTERNAL ""
 )

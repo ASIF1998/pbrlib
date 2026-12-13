@@ -1,5 +1,6 @@
 #pragma once
 
+#include "backend/scene/material_manager.hpp"
 #include <pbrlib/components.hpp>
 #include <pbrlib/scene/visitor.hpp>
 #include <entt/entt.hpp>
@@ -95,6 +96,7 @@ namespace pbrlib
     {
         friend class SceneItem;
         friend class Engine;
+        friend class backend::MaterialManager;
 
         void meshManager    (backend::MeshManager* ptr_mesh_manager)    noexcept;
         void lightManager   (backend::LightManager* ptr_light_manager)  noexcept;

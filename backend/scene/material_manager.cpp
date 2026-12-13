@@ -13,9 +13,11 @@
 
 #include <pbrlib/math/vec3.hpp>
 
+#include <backend/scene/component_listener.hpp>
+
 namespace pbrlib::backend
 {
-    MaterialManager::MaterialManager(vk::Device& device) :
+    MaterialManager::MaterialManager(vk::Device& device, Scene& scene) :
         _device (device)
     {
         constexpr auto format   = VK_FORMAT_R8G8B8A8_UNORM;
@@ -46,6 +48,8 @@ namespace pbrlib::backend
                 .addBinding(Bindings::eLit, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, stages),
             "[material-system] descriptor-set-group"
         );
+
+        ComponentListener<pbrlib::components::Lit> listener (scene._registry);
     }
 
     Lit cast(const pbrlib::components::Lit& lit_component)
