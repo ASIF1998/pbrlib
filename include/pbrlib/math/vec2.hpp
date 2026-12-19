@@ -28,7 +28,7 @@ namespace pbrlib::math
 
         [[nodiscard]] inline constexpr bool operator == (const Vec2& v) const noexcept;
         [[nodiscard]] inline constexpr bool operator != (const Vec2& v) const noexcept;
-        
+
         [[nodiscard]] inline constexpr Vec2 operator + (const Vec2& v) const noexcept;
         [[nodiscard]] inline constexpr Vec2 operator - (const Vec2& v) const noexcept;
 
@@ -51,7 +51,7 @@ namespace pbrlib::math
                 T x;
                 T y;
             };
-            
+
             struct
             {
                 T r;
@@ -76,8 +76,8 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline Vec2<T> clamp (
-        const Vec2<T>& x, 
-        const Vec2<T>& min_val, 
+        const Vec2<T>& x,
+        const Vec2<T>& min_val,
         const Vec2<T>& max_val
     ) noexcept;
 
@@ -95,7 +95,7 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec2<T> min(const Vec2<T>& v1, const Vec2<T>& v2);
-    
+
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec2<T> max(const Vec2<T>& v1, const Vec2<T>& v2);
 

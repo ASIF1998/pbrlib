@@ -68,7 +68,7 @@ namespace pbrlib
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, title.data(), msg.data(), utils::cast(_ptr_window));
         else if (msg_type == MessageBox::eWarning)
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, title.data(), msg.data(), utils::cast(_ptr_window));
-        else 
+        else
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title.data(), msg.data(), utils::cast(_ptr_window));
     }
 }

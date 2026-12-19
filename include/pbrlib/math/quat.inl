@@ -26,7 +26,7 @@ namespace pbrlib::math
     {
         return v != q.v || w != q.w;
     }
-    
+
     inline constexpr Quaternion Quaternion::operator + (const Quaternion& q) const noexcept
     {
         return Quaternion(v + q.v, w + q.w);
@@ -46,7 +46,7 @@ namespace pbrlib::math
     {
         return Quaternion(q.v * s, q.w * s);
     }
-    
+
     inline constexpr Quaternion operator * (float s, const Quaternion& q)
     {
         return Quaternion(q.v * s, q.w * s);
@@ -54,7 +54,7 @@ namespace pbrlib::math
 
     inline constexpr Quaternion Quaternion::operator / (float f) const
     {
-        constexpr auto custom_abs = [] (float v) 
+        constexpr auto custom_abs = [] (float v)
         {
             return v < 0.0f ? -v : v;
         };
@@ -97,7 +97,7 @@ namespace pbrlib::math
 
     inline constexpr Quaternion& Quaternion::operator /= (float f)
     {
-        constexpr auto custom_abs = [] (float v) 
+        constexpr auto custom_abs = [] (float v)
         {
             return v < 0.0f ? -v : v;
         };
@@ -136,7 +136,7 @@ namespace pbrlib::math
     {
         float l = length();
 
-        if (constexpr auto eps = 0.001f; l < eps) [[unlikely]] 
+        if (constexpr auto eps = 0.001f; l < eps) [[unlikely]]
             throw exception::MathError("[quaternion] faield normalize because length is zerro");
 
         l = 1.0f / l;

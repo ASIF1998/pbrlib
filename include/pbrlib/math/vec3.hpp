@@ -51,7 +51,7 @@ namespace pbrlib::math
                 T y;
                 T z;
             };
-            
+
             struct
             {
                 T r;
@@ -86,8 +86,8 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline Vec3<T> clamp (
-        const Vec3<T>& x, 
-        const Vec3<T>& min_val, 
+        const Vec3<T>& x,
+        const Vec3<T>& min_val,
         const Vec3<T>& max_val
     ) noexcept;
 
@@ -105,7 +105,7 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec3<T> min(const Vec3<T>& v1, const Vec3<T>& v2);
-    
+
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec3<T> max(const Vec3<T>& v1, const Vec3<T>& v2);
 

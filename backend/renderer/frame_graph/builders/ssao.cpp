@@ -57,7 +57,7 @@ namespace pbrlib::backend::builders
 
         if (_gbuffer_descriptor_group == nullptr) [[unlikely]]
             throw exception::InvalidState("[ssao::builder] didn't set gbuffer descriptor set");
-    
+
         if (_src_stage == VK_PIPELINE_STAGE_2_NONE)
             throw exception::InvalidState("[ssao::builder] didn't set src stage");
     }

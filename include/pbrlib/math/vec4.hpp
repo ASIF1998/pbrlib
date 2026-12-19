@@ -82,8 +82,8 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline Vec4<T> clamp (
-        const Vec4<T>& x, 
-        const Vec4<T>& min_val, 
+        const Vec4<T>& x,
+        const Vec4<T>& min_val,
         const Vec4<T>& max_val
     ) noexcept;
 
@@ -92,7 +92,7 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline bool isfinite(const Vec4<T>& v) noexcept;
-    
+
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec4<T> operator * (const Vec4<T>& v, T s);
 
@@ -104,7 +104,7 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec4<T> min(const Vec4<T>& v1, const Vec4<T>& v2);
-    
+
     template<MathArithmetic T>
     [[nodiscard]] inline constexpr Vec4<T> max(const Vec4<T>& v1, const Vec4<T>& v2);
 }
@@ -121,7 +121,7 @@ namespace std
     template<pbrlib::math::MathArithmetic T>
     struct hash<pbrlib::math::Vec4<T>> final
     {
-        [[nodiscard]] 
+        [[nodiscard]]
         inline constexpr size_t operator () (const pbrlib::math::Vec4<T>& vec) const noexcept;
     };
 }

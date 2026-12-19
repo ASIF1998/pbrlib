@@ -112,17 +112,17 @@ namespace pbrlib::transforms
         math::mat4 mat;
 
         mat[0][0] = s.x;
-		mat[1][0] = s.y;
-		mat[2][0] = s.z;
-		mat[0][1] = u.x;
-		mat[1][1] = u.y;
-		mat[2][1] = u.z;
-		mat[0][2] =-f.x;
-		mat[1][2] =-f.y;
-		mat[2][2] =-f.z;
+        mat[1][0] = s.y;
+        mat[2][0] = s.z;
+        mat[0][1] = u.x;
+        mat[1][1] = u.y;
+        mat[2][1] = u.z;
+        mat[0][2] =-f.x;
+        mat[1][2] =-f.y;
+        mat[2][2] =-f.z;
         mat[3][0] =-math::dot(s, eye);
-		mat[3][1] =-math::dot(u, eye);
-		mat[3][2] = math::dot(f, eye);
+        mat[3][1] =-math::dot(u, eye);
+        mat[3][2] = math::dot(f, eye);
 
         return mat;
     }
@@ -139,11 +139,11 @@ namespace pbrlib::transforms
 
         math::mat4 mat;
 
-		mat[1][1] = std::cos(0.5f * rad) / std::sin(0.5f * rad);
-		mat[0][0] = mat[1][1] * static_cast<float>(height) / width;
-		mat[2][2] = z_far / (z_near - z_far);
-		mat[2][3] = -1.0f;
-		mat[3][2] = -(z_far * z_near) / (z_far - z_near);
+        mat[1][1] = std::cos(0.5f * rad) / std::sin(0.5f * rad);
+        mat[0][0] = mat[1][1] * static_cast<float>(height) / width;
+        mat[2][2] = z_far / (z_near - z_far);
+        mat[2][3] = -1.0f;
+        mat[3][2] = -(z_far * z_near) / (z_far - z_near);
         mat[3][3] = 0.0f;
 
         return mat;
