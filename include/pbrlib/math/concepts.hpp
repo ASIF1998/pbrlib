@@ -5,7 +5,7 @@
 namespace pbrlib::math
 {
     template<typename T>
-    concept MathArithmetic = requires(T a, T b) 
+    concept MathArithmetic = requires(T a, T b)
     {
         { a + b }   -> std::convertible_to<T>;
         { a - b }   -> std::convertible_to<T>;

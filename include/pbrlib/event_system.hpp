@@ -19,7 +19,7 @@ namespace pbrlib
 
         Listener(Listener&& listener)       = default;
         Listener(const Listener& listener)  = delete;
-        
+
         virtual ~Listener() = default;
 
         Listener& operator = (Listener&& listener)      = default;

@@ -46,7 +46,7 @@ namespace pbrlib::backend::builders
         vk::DescriptorGroup* _gbuffer_descriptor_group = nullptr;
 
         BilateralBlur::Settings _blur_settings;
-        
+
         VkPipelineStageFlags2 _src_stage = VK_PIPELINE_STAGE_2_NONE;
     };
 }

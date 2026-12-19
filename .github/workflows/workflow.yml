@@ -10,7 +10,30 @@ on:
     paths-ignore:
       - "**.md"
 jobs:
+  check-code-style:
+    name: check-code-style
+    runs-on: macos-latest
+    steps:
+      - name: checkout project
+        uses: actions/checkout@v4
+
+      - name: install editorconfig-checker
+        run: brew install editorconfig-checker
+
+      - name: check code style
+        shell: bash
+        run: |
+          git ls-files -z -- \
+            '*.c' '*.cc' '*.cpp' '*.cxx' \
+            '*.h' '*.hh' '*.hpp' '*.hxx' \
+            '*.inl' '*.slang' \
+            ':(exclude,glob)third_party/**' \
+            ':(exclude,glob)out/**' \
+            ':(exclude,glob)build/**' \
+            ':(exclude,glob)_deps/**' |
+            xargs -0 editorconfig-checker --disable-indent-size --format gcc
   linting:
+    needs: check-code-style
     name: linter
     runs-on: windows-latest
     steps:
@@ -37,6 +60,7 @@ jobs:
           ./cppcheck.exe --error-exitcode=1 "tests\*" "-itests/CMakeLists.txt" "-itests/math/CMakeLists.txt" "-itests/renderer/CMakeLists.txt"
 
   macos-test:
+    needs: check-code-style
     name: macos-test
     runs-on: macos-latest
     steps:
@@ -70,6 +94,7 @@ jobs:
           ./pbrlib-tests
 
   windows-test:
+    needs: check-code-style
     name: windows-test
     runs-on: windows-latest
     steps:
