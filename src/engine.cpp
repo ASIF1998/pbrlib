@@ -31,7 +31,7 @@
 
 namespace pbrlib
 {
-    constinit uint8_t g_num_engine_instances = 0;
+    constinit uint8_t g_num_engine_instances = 0; 
 }
 
 namespace pbrlib
