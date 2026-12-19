@@ -31,7 +31,7 @@ jobs:
             ':(exclude,glob)out/**' \
             ':(exclude,glob)build/**' \
             ':(exclude,glob)_deps/**' |
-            xargs -0 editorconfig-checker --disable-indent-size
+            xargs -0 editorconfig-checker --disable-indent-size --format gcc
   linting:
     needs: check-code-style
     name: linter
