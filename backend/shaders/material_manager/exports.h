@@ -26,7 +26,7 @@ struct Material
 #elif defined(PBRLIB_SHADER_SLANG)
     [[vk::binding(0, PBRLIB_MATERIAL_MANAGER_SET_ID)]] Sampler2D                    materials_images[];
     [[vk::binding(1, PBRLIB_MATERIAL_MANAGER_SET_ID)]] StructuredBuffer<Material>   materials;
-    [[vk::binding(2, PBRLIB_MATERIAL_MANAGER_SET_ID)]] StructuredBuffer<Lit>   lits;
+    [[vk::binding(2, PBRLIB_MATERIAL_MANAGER_SET_ID)]] StructuredBuffer<Lit>        lits;
 #endif
 
 #endif

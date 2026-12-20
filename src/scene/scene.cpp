@@ -195,6 +195,12 @@ namespace pbrlib
             _ptr_mesh_manager->addInstance(*ptr_item, instance_node);
         }
 
+        if (ptr_item->hasComponent<components::Lit>())
+        {
+            const auto& lit = ptr_item->getComponent<components::Lit>();
+            instance_node.addComponent<components::Lit>(lit);
+        }
+
         items.push(&instance_node);
 
         for (const auto& child: ptr_item->_children)

@@ -133,6 +133,12 @@ namespace pbrlib
 
         SceneItem& addLight(const PointLightDesc& point_light_desc);
 
+        template<typename... Components>
+        [[nodiscard]] std::vector<const SceneItem*> queryComponents() const;
+
+        template<typename... Components>
+        [[nodiscard]] std::vector<SceneItem*> queryComponents();
+
     private:
         entt::registry              _registry;
         std::optional<SceneItem>    _root;

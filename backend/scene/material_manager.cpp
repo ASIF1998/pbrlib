@@ -15,6 +15,52 @@
 
 namespace pbrlib::backend
 {
+    struct alignas(16) Lit final
+    {
+        explicit Lit(const pbrlib::components::Lit& lit)
+        {
+            base_weight                     = lit.base.weight;
+            base_metalness                  = lit.base.metalness;
+            base_diffuse_roughness          = lit.base.diffuse_roughness;
+            specular_weight                 = lit.specular.weight;
+            specular_roughness              = lit.specular.roughness;
+            specular_roughness_anisotropy   = lit.specular.roughness_anisotropy;
+            specular_ior                    = lit.specular.ior;
+            coat_weight                     = lit.coat.weight;
+            coat_color                      = lit.coat.color;
+            coat_roughness                  = lit.coat.roughness;
+            coat_roughness_anisotropy       = lit.coat.roughness_anisotropy;
+            coat_ior                        = lit.coat.ior;
+            coat_darkening                  = lit.coat.darkening;
+            fuzz_weight                     = lit.fuzz.weight;
+            fuzz_color                      = lit.fuzz.color;
+            fuzz_roughness                  = lit.fuzz.roughness;
+            thin_film_weight                = lit.thin_film.weight;
+            thin_film_thickness             = lit.thin_film.thickness;
+            thin_film_ior                   = lit.thin_film.ior;
+        }
+
+        float       base_weight;
+        float       base_metalness;
+        float       base_diffuse_roughness;
+        float       specular_weight;
+        float       specular_roughness;
+        float       specular_roughness_anisotropy;
+        float       specular_ior;
+        float       coat_weight;
+        math::vec3  coat_color;
+        float       coat_roughness;
+        float       coat_roughness_anisotropy;
+        float       coat_ior;
+        float       coat_darkening;
+        float       fuzz_weight;
+        math::vec3  fuzz_color;
+        float       fuzz_roughness;
+        float       thin_film_weight;
+        float       thin_film_thickness;
+        float       thin_film_ior;
+    };
+
     MaterialManager::MaterialManager(vk::Device& device) :
         _device (device)
     {
@@ -48,32 +94,6 @@ namespace pbrlib::backend
         );
     }
 
-    Lit cast(const pbrlib::components::Lit& lit_component)
-    {
-        return Lit
-        {
-            .base_weight                    = lit_component.base.weight,
-            .base_metalness                 = lit_component.base.metalness,
-            .base_diffuse_roughness         = lit_component.base.diffuse_roughness,
-            .specular_weight                = lit_component.specular.weight,
-            .specular_roughness             = lit_component.specular.roughness,
-            .specular_roughness_anisotropy  = lit_component.specular.roughness_anisotropy,
-            .specular_ior                   = lit_component.specular.ior,
-            .coat_weight                    = lit_component.coat.weight,
-            .coat_color                     = lit_component.coat.color,
-            .coat_roughness                 = lit_component.coat.roughness,
-            .coat_roughness_anisotropy      = lit_component.coat.roughness_anisotropy,
-            .coat_ior                       = lit_component.coat.ior,
-            .coat_darkening                 = lit_component.coat.darkening,
-            .fuzz_weight                    = lit_component.fuzz.weight,
-            .fuzz_color                     = lit_component.fuzz.color,
-            .fuzz_roughness                 = lit_component.fuzz.roughness,
-            .thin_film_weight               = lit_component.thin_film.weight,
-            .thin_film_thickness            = lit_component.thin_film.thickness,
-            .thin_film_ior                  = lit_component.thin_film.ior
-        };
-    }
-
     void MaterialManager::add (
         SceneItem&                  scene_item,
         std::string_view            material_name,
@@ -84,12 +104,6 @@ namespace pbrlib::backend
     )
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
-
-        if (!scene_item.hasComponent<pbrlib::components::Lit>()) [[unlikely]]
-        {
-            const auto& tag = scene_item.getComponent<pbrlib::components::Tag>();
-            throw exception::InvalidState(std::format("[material-system] scene item '{}' doesn't have component::Lit", tag.name));
-        }
 
         if (!scene_item.hasComponent<components::Renderable>()) [[unlikely]]
         {
@@ -106,13 +120,11 @@ namespace pbrlib::backend
         };
 
         _materials.push_back(material);
-        _lits.push_back(cast(scene_item.getComponent<pbrlib::components::Lit>()));
 
         _descriptor_set_is_changed = true;
 
         auto& renderable        = scene_item.getComponent<components::Renderable>();
         renderable.material_id  = static_cast<uint32_t>(_materials.size() - 1);
-        renderable.lit_id       = static_cast<uint32_t>(_lits.size() - 1);
     }
 
     uint32_t MaterialManager::getImageId(const CompressedImageData& compressed_image, std::string_view name)
@@ -133,9 +145,11 @@ namespace pbrlib::backend
         return image_id;
     }
 
-    void MaterialManager::update()
+    void MaterialManager::update(Scene& scene)
     {
-        if (_descriptor_set_is_changed) [[unlikely]]
+        updateLit(scene);
+
+        if (_descriptor_set_is_changed && !_materials.empty()) [[unlikely]]
         {
             for (const auto i: std::views::iota(0u, _images.size()))
             {
@@ -164,24 +178,44 @@ namespace pbrlib::backend
                 .binding    = Bindings::eMaterial
             });
 
-            _lits_buffer = vk::builders::Buffer(_device)
-                .addQueueFamilyIndex(_device.queue().family_index)
-                .name("[material-system] lit-indices")
-                .size(_lits.size() * sizeof(Lit))
-                .type(vk::BufferType::eDeviceOnly)
-                .usage(VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT)
-                .build();
-
-            _lits_buffer->write(std::span<const Lit>(_lits), 0);
-
-            _descriptor_group->write ({
-                .buffer     = _lits_buffer.value(),
-                .size       = static_cast<uint32_t>(_lits_buffer->size),
-                .binding    = Bindings::eLit
-            });
-
             _descriptor_set_is_changed = false;
         }
+    }
+
+    void MaterialManager::updateLit(Scene& scene)
+    {
+        const auto items = scene.queryComponents<components::Renderable, pbrlib::components::Lit>();
+
+        if (items.empty()) [[unlikely]]
+            return ;
+
+        std::vector<Lit> lits;
+        lits.reserve(items.size());
+
+        for (const auto& item: items)
+        {
+            const auto& lit = item->getComponent<pbrlib::components::Lit>();
+            lits.emplace_back(lit);
+
+            auto& renderable = item->getComponent<components::Renderable>();
+            renderable.lit_id = static_cast<uint32_t>(lits.size() - 1);
+        }
+
+        _lits_buffer = vk::builders::Buffer(_device)
+            .addQueueFamilyIndex(_device.queue().family_index)
+            .name("[material-system] lit-indices")
+            .size(lits.size() * sizeof(Lit))
+            .type(vk::BufferType::eDeviceOnly)
+            .usage(VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT)
+            .build();
+
+        _lits_buffer->write(std::span<const Lit>(lits), 0);
+
+        _descriptor_group->write ({
+            .buffer     = _lits_buffer.value(),
+            .size       = static_cast<uint32_t>(_lits_buffer->size),
+            .binding    = Bindings::eLit
+        });
     }
 
     const vk::DescriptorGroup* MaterialManager::descriptorGroup() const noexcept

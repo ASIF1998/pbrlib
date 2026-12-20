@@ -1,5 +1,34 @@
 namespace pbrlib
 {
+    template<typename... Components>
+    [[nodiscard]] std::vector<const SceneItem*> Scene::queryComponents() const
+    {
+        std::vector<const SceneItem*> items;
+        for (const auto& [_, item]: _items)
+        {
+            if ((item->hasComponent<Components>() && ...))
+                items.emplace_back(item);
+        }
+
+        return items;
+    }
+
+    template<typename... Components>
+    [[nodiscard]] std::vector<SceneItem*> Scene::queryComponents()
+    {
+        std::vector<SceneItem*> items;
+        for (const auto& [_, item]: _items)
+        {
+            if ((item->hasComponent<Components>() && ...))
+                items.emplace_back(item);
+        }
+
+        return items;
+    }
+}
+
+namespace pbrlib
+{
     template<typename Component, typename ...Args>
     Component& SceneItem::addComponent(Args... args)
     {
