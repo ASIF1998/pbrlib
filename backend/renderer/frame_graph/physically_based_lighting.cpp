@@ -16,6 +16,8 @@
 #include <backend/utils/paths.hpp>
 #include <backend/utils/align_size.hpp>
 
+#include <pbrlib/camera.hpp>
+
 namespace pbrlib::backend
 {
     PhysicallyBasedLighting::PhysicallyBasedLighting(vk::Device& device, vk::Image& dst_image) noexcept :
@@ -109,7 +111,10 @@ namespace pbrlib::backend
         if (context().ptr_light_manager->empty()) [[unlikely]]
             return ;
 
-        _push_constants.camera_direction = math::vec3(-context().view[0][2], -context().view[1][2], -context().view[2][2]);
+        const auto& camera = *context().ptr_camera;
+
+        _push_constants.camera_position_ws  = math::vec4(camera.pos(), 1.0f);
+        _push_constants.camera_direction_ws = math::vec4(math::normalize(camera.eye() - camera.pos()), 0.0f);
 
         command_buffer.write([this] (const auto command_buffer_handle)
         {

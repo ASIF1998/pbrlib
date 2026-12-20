@@ -275,6 +275,7 @@ namespace pbrlib::backend
         _render_context.items       = items;
         _render_context.projection  = camera.projection();
         _render_context.view        = camera.view();
+        _render_context.ptr_camera  = &camera;
 
         _render_context.flight_frame_index = (++_render_context.flight_frame_index) % _canvas.framesInFlight();
     }

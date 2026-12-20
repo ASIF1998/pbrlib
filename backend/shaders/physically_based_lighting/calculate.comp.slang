@@ -16,7 +16,8 @@
 
 struct PushConstants
 {
-    float3 camera_direction;
+    float3 camera_position_ws;
+    float3 camera_direction_ws;
 };
 
 [shader("compute")]
@@ -45,7 +46,7 @@ void main(uint3 thread_id: SV_DispatchThreadID, uniform PushConstants push_const
     let lit             = lits[lit_index];
     let color           = materials_images[material.albedo].Sample(gbuffer_data.uv);
 
-    result[thread_id.xy] = color * dot(push_constants.camera_direction, gbuffer_data.normal);
+    result[thread_id.xy] = color * dot(push_constants.camera_direction_ws, gbuffer_data.normal);
 
     uint stride = 0;
     uint count = 0;

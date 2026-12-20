@@ -34,7 +34,13 @@ TEST(FrameGraphTests, Ctor)
         pbrlib::backend::MeshManager        mesh_manager        (device);
         pbrlib::backend::LightManager       light_manager       (device);
 
-
-        pbrlib::backend::FrameGraph frame_graph(device, config, canvas, material_manager, mesh_manager, light_manager);
+        const pbrlib::backend::FrameGraph frame_graph (
+            device,
+            config,
+            canvas,
+            material_manager,
+            mesh_manager,
+            light_manager
+        );
     });
 }

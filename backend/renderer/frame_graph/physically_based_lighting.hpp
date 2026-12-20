@@ -41,7 +41,8 @@ namespace pbrlib::backend
     {
         struct alignas(16) PushConstants final
         {
-            math::vec3 camera_direction;
+            math::vec4 camera_position_ws;
+            math::vec4 camera_direction_ws;
         };
 
         bool init(const RenderContext& context, uint32_t width, uint32_t height)    override;
