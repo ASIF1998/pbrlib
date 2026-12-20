@@ -5,7 +5,7 @@
 
 namespace pbrlib::backend
 {
-    using ChannelType = std::variant<uint8_t, uint16_t, uint32_t, float>;    
+    using ChannelType = std::variant<uint8_t, uint16_t, uint32_t, float>;
 }
 
 namespace pbrlib::backend

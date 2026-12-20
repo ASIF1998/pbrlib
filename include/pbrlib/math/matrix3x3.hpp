@@ -27,7 +27,7 @@ namespace pbrlib::math
         inline constexpr Matrix3x3 (
             T x0, T y0, T z0,
             T x1, T y1, T z1,
-            T x2, T y2, T z2 
+            T x2, T y2, T z2
         ) noexcept;
 
         inline constexpr Matrix3x3(const Matrix4x4<T>& mat) noexcept;

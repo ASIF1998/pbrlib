@@ -15,17 +15,17 @@ namespace pbrlib::math
     {
         U cos_theta = dot(v_min, v_max);
 
-        if (cos_theta > static_cast<U>(0.995)) [[unlikely]] 
+        if (cos_theta > static_cast<U>(0.995)) [[unlikely]]
             return pbrlib::math::lerp(v_min, v_max, t);
 
         T v = v_max;
 
-        if (cos_theta < static_cast<U>(0u)) [[unlikely]] 
+        if (cos_theta < static_cast<U>(0u)) [[unlikely]]
         {
             v           *=  -1.0f;
             cos_theta   =   -cos_theta;
         }
-        
+
         U theta = acos(cos_theta);
 
         return (v_min * sin((1.0f - t) * theta) + v * sin(t * theta)) / sin(theta);

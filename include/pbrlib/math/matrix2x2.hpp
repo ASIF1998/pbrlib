@@ -9,7 +9,7 @@ namespace pbrlib::math
 
     template<MathArithmetic T>
     class Matrix3x3;
-    
+
     template<MathArithmetic T>
     class Matrix4x4;
 }

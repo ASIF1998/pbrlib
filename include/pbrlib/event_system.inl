@@ -18,11 +18,11 @@ namespace pbrlib
         {
             explicit Subscription(Callback callback) :
                 callback(callback)
-            { 
+            {
                 _dispatcher.sink<EventType>().template connect<&Subscription::handle>(this);
             }
 
-            ~Subscription() override 
+            ~Subscription() override
             {
                 _dispatcher.sink<EventType>().template disconnect<&Subscription::handle>(this);
             }
