@@ -222,7 +222,7 @@ namespace pbrlib
 
             _ptr_material_manager->update(*_ptr_scene);
             _ptr_mesh_manager->update();
-            _ptr_light_manager->update();
+            _ptr_light_manager->update(*_ptr_scene);
 
             draw();
         } while (!is_close);

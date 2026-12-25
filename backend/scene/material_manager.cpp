@@ -147,6 +147,8 @@ namespace pbrlib::backend
 
     void MaterialManager::update(Scene& scene)
     {
+        PBRLIB_PROFILING_ZONE_SCOPED;
+
         updateLit(scene);
 
         if (_descriptor_set_is_changed && !_materials.empty()) [[unlikely]]
@@ -184,6 +186,8 @@ namespace pbrlib::backend
 
     void MaterialManager::updateLit(Scene& scene)
     {
+        PBRLIB_PROFILING_ZONE_SCOPED;
+
         const auto items = scene.queryComponents<components::Renderable, pbrlib::components::Lit>();
 
         if (items.empty()) [[unlikely]]
@@ -192,12 +196,12 @@ namespace pbrlib::backend
         std::vector<Lit> lits;
         lits.reserve(items.size());
 
-        for (const auto& item: items)
+        for (const auto ptr_item: items)
         {
-            const auto& lit = item->getComponent<pbrlib::components::Lit>();
+            const auto& lit = ptr_item->getComponent<pbrlib::components::Lit>();
             lits.emplace_back(lit);
 
-            auto& renderable = item->getComponent<components::Renderable>();
+            auto& renderable = ptr_item->getComponent<components::Renderable>();
             renderable.lit_id = static_cast<uint32_t>(lits.size() - 1);
         }
 

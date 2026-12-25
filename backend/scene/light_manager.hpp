@@ -16,6 +16,7 @@ namespace pbrlib::backend::vk
 
 namespace pbrlib
 {
+    class Scene;
     class SceneItem;
 }
 
@@ -44,7 +45,7 @@ namespace pbrlib::backend
 
         void add(SceneItem& scene_item, const math::vec3& color, float intensity);
 
-        void update();
+        void update(Scene& scene);
 
         [[nodiscard]] const vk::DescriptorGroup* descriptorGroup() const noexcept;
 

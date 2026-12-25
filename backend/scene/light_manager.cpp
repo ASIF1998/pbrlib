@@ -31,7 +31,7 @@ namespace pbrlib::backend
         auto& point_light = _point_lights.emplace_back();
         point_light.color       = color;
         point_light.intensity   = intensity;
-        point_light.position_ws = math::vec3(transform.transform[0][3], transform.transform[1][3], transform.transform[2][3]);
+        point_light.position_ws = math::vec3(transform.transform[3][0], transform.transform[3][1], transform.transform[3][2]);
 
         auto& component = scene_item.addComponent<components::PointLight>();
         component.light_id = _point_lights.size() - 1;
@@ -39,12 +39,22 @@ namespace pbrlib::backend
         _point_buffer_is_dirty = true;
     }
 
-    void LightManager::update()
+    void LightManager::update(Scene& scene)
     {
         PBRLIB_PROFILING_ZONE_SCOPED;
 
         if (_point_lights.empty()) [[unlikely]]
             return;
+
+        for (const auto ptr_item: scene.queryComponents<components::PointLight>())
+        {
+            const auto& transform   = ptr_item->getComponent<pbrlib::components::Transform>();
+            const auto& light       = ptr_item->getComponent<components::PointLight>();
+
+            _point_lights[light.light_id].position_ws = math::vec3(transform.transform[3][0], transform.transform[3][1], transform.transform[3][2]);
+
+            _point_buffer_is_dirty = true;
+        }
 
         if (!_point_lights_buffer || _point_lights_buffer->size < _point_lights.size() * sizeof(pbrlib::gpu_cpu_interrop::PointLight))
         {
